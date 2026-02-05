@@ -1,14 +1,15 @@
 <template>
   <main class="container">
-    <header>
-      <h1>Lista de Usuarios</h1>
-    </header>
-    <section>
-      <div></div>
-      <div>
-        <UserTable :users="users" @delete="deleteUser" />
-        <AppLoader v-if="loading" />
-      </div>
+    <section class="users-list">
+      <header>
+        <h1>Lista de Usuarios</h1>
+        <div class="header-actions">
+          <span>Total de usuarios: {{ users.length }}</span>
+          <button>Agregar Usuario</button>
+        </div>
+      </header>
+      <UserTable :users="users" @delete="deleteUser" />
+      <AppLoader v-if="loading" />
     </section>
   </main>
 </template>
@@ -76,7 +77,26 @@ body {
 .container {
   padding: 20px;
 }
-.container h1 {
-  text-align: center;
+
+.users-list header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid #e1f7e9;
+}
+
+.users-list .header-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.users-list .header-actions button {
+  background-color: #07c046;
+  border: none;
+  color: white;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
 }
 </style>
