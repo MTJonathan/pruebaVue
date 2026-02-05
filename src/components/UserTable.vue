@@ -23,7 +23,7 @@
           <button @click="$emit('delete', user.id)">
             <DeleteIcon />
           </button>
-          <button>
+          <button @click="$emit('edit', user)">
             <EditIcon />
           </button>
         </td>

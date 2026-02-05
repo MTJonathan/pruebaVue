@@ -5,13 +5,20 @@
         <h1>Lista de Usuarios</h1>
         <div class="header-actions">
           <span>Total de usuarios: {{ users.length }}</span>
-          <button>Agregar Usuario</button>
+          <button @click="openCreate">Agregar Usuario</button>
         </div>
       </header>
-      <UserTable :users="users" @delete="deleteUser" />
+      <UserTable :users="users" @delete="deleteUser" @edit="openEdit" />
       <AppLoader v-if="loading" />
     </section>
   </main>
+
+  <UserFormModal
+    v-if="showModal"
+    :user="selectedUser"
+    @save="saveUser"
+    @close="closeModal"
+  />
 </template>
 
 <script>
@@ -19,16 +26,21 @@ import { ref, onMounted } from "vue";
 import { getUsers } from "./services/userServices";
 import UserTable from "./components/UserTable.vue";
 import AppLoader from "./components/AppLoader.vue";
+import UserFormModal from "./components/UserFormModal.vue";
 
 export default {
   name: "App",
   components: {
     UserTable,
     AppLoader,
+    UserFormModal,
   },
   setup() {
     const users = ref([]);
     const loading = ref(true);
+
+    const showModal = ref(false);
+    const selectedUser = ref(null);
 
     // const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms))
 
@@ -51,11 +63,61 @@ export default {
       }
     };
 
+    // Abrir modal para crear
+    const openCreate = () => {
+      selectedUser.value = null;
+      showModal.value = true;
+    };
+
+    // Abrir modal para editar
+    const openEdit = (user) => {
+      selectedUser.value = user;
+      showModal.value = true;
+    };
+
+    // Cerrar modal
+    const closeModal = () => {
+      showModal.value = false;
+    };
+
+    // Guardar (crear o editar)
+    const saveUser = (data) => {
+      if (selectedUser.value) {
+        // EDITAR
+        const index = users.value.findIndex(
+          (u) => u.id === selectedUser.value.id,
+        );
+        users.value[index] = {
+          ...selectedUser.value,
+          ...data,
+        };
+      } else {
+        // CREAR
+        const newId =
+          users.value.length > 0
+            ? Math.max(...users.value.map((u) => u.id)) + 1
+            : 1;
+
+        users.value.push({
+          id: newId,
+          ...data,
+        });
+      }
+
+      closeModal();
+    };
+
     // 👇 ESTO ES CLAVE
     return {
       users,
       loading,
       deleteUser,
+      openCreate,
+      openEdit,
+      closeModal,
+      saveUser,
+      showModal,
+      selectedUser,
     };
   },
 };
