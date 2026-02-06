@@ -3,12 +3,19 @@
     <section class="users-list">
       <header>
         <h1>Lista de Usuarios</h1>
+        <input
+          type="text"
+          v-model="searchQuery"
+          placeholder="Buscar (usuario, username o email)..."
+          class="search-input"
+        />
+
         <div class="header-actions">
           <span>Total de usuarios: {{ users.length }}</span>
           <button @click="openCreate">Agregar Usuario</button>
         </div>
       </header>
-      <UserTable :users="users" @delete="deleteUser" @edit="openEdit" />
+      <UserTable :users="filteredUsers" @delete="deleteUser" @edit="openEdit" />
       <AppLoader v-if="loading" />
     </section>
   </main>
@@ -22,7 +29,7 @@
 </template>
 
 <script>
-import { ref, onMounted } from "vue";
+import { ref, onMounted, computed } from "vue";
 import { getUsers } from "./services/userServices";
 import UserTable from "./components/UserTable.vue";
 import AppLoader from "./components/AppLoader.vue";
@@ -42,18 +49,33 @@ export default {
     const showModal = ref(false);
     const selectedUser = ref(null);
 
-    // const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms))
+    const searchQuery = ref('');
+
+    const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms))
 
     //Cargamos los usuarios al montar el componente
     onMounted(async () => {
       try {
-        // await delay(3000)
+        await delay(3000)
         users.value = await getUsers();
       } catch (error) {
         console.error("Error al obtener usuarios", error);
       } finally {
         loading.value = false;
       }
+    });
+
+    //Filtrar usuarios por nombre, username o email
+    const filteredUsers = computed(() => {
+      if (!searchQuery.value) return users.value;
+      return users.value.filter(
+        (user) =>
+          user.name.toLowerCase().includes(searchQuery.value.toLowerCase()) ||
+          user.username
+            .toLowerCase()
+            .includes(searchQuery.value.toLowerCase()) ||
+          user.email.toLowerCase().includes(searchQuery.value.toLowerCase()),
+      );
     });
 
     //Funcion para eliminar un usuario
@@ -118,6 +140,8 @@ export default {
       saveUser,
       showModal,
       selectedUser,
+      searchQuery,
+      filteredUsers,
     };
   },
 };
@@ -160,5 +184,13 @@ body {
   padding: 8px 16px;
   border-radius: 4px;
   cursor: pointer;
+}
+.search-input {
+  padding: 6px 10px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+  margin-bottom: 10px;
+  width: 500px;
+  outline: none;
 }
 </style>
